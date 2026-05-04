@@ -1,84 +1,47 @@
-#include<stdio.h>
-#include<stdlib.h>
-
-typedef struct{
-    int x, y;
-}_vertice;
-
-typedef struct{
-    unsigned int x, y;
-    unsigned char form;
-    size_t vertice_size;
-    int c_x, c_y;
-    _vertice vertices[10];
-}_object;
-
-char view[10][10];
-
-size_t objects_size = 0;
-
-_object *objects;
-
-void assign_background();
-
-void render_view();
+#include "asci_ce/asci_ce.h"
+#include <stdlib.h>
+#include <stdio.h>
+#include <conio.h>
 
 
-void assign_background(){
-    for(int i = 0; i < 10; ++i){
-        for(int j = 0; j < 10; ++j){
-            view[i][j] = ' ';
-        }
-    }
-}
-
-void render_view(){
-    for(int i = 0; i < 10; ++i){
-        for(int j = 0; j < 10; ++j){
-            printf("  %c  ",view[i][j]);
-        }
-        printf("\n");
-        printf("\n");
-    }
-}
-
-void render_objects(){
-    for(int i = 0; i < objects_size; ++i){
-        int x = objects[i].x, y = objects[i].y;
-        view[x][y] = objects[i].form;
 
 
-        for(int j = 0; j < objects[i].vertice_size; ++j){
-            int c_x = objects[i].x, c_y = objects[i].y;
-            while(c_x != objects[i].vertices[j].x && c_y != objects[i].vertices[j].y){
-                if(objects[i].x < objects[i].vertices[j].x){
-                    c_x++;
-                }
-                else if(objects[i].x > objects[i].vertices[j].x){
-                    c_x--;
-                }
 
-                if(objects[i].y < objects[i].vertices[j].y){
-                    c_y++;
-                }
-                else if(objects[i].y > objects[i].vertices[j].y){
-                    c_y--;
-                }
-                view[c_x][c_y] = '.';
-            }
-
-        }
-        view[objects[i].c_x][objects[i].c_y] = objects[i].form;
-    }
-}
+//DRAWING EXAMPLE
 int main(){
-    objects_size++;
-    objects = malloc(objects_size * sizeof(_object));
-    objects[0].x = 5, objects[0].y = 5, objects[0].form = '*', objects[0].vertice_size = 2, objects[0].vertices[0].x = 0, objects[0].vertices[0].y = 0, objects[0].vertices[0].x = 9, objects[1].vertices[1].y = 9;
-    assign_background();
-    render_objects();
-    render_view();
+    int x = 20, y = 20;//screen w and h
+    char **BUFFER = New_Buffer(x,y);
+    char Background_Sym = ' ';// to make the background basically no noise just empty to highlight the mesh
 
-    return 0;
+    VECTOR2 _1[] = {    (VECTOR2){.x = -1, .y = -1}, (VECTOR2){.x = -1, .y = y + 1}};
+    VECTOR2 _2[] = {    (VECTOR2){.x = x/2, .y = y/2}, (VECTOR2){.x = x/2, .y = y/2}};
+
+
+    
+
+    MESH mesh = NEW_MESH(_1,_2,sizeof(_1)/sizeof(VECTOR2));
+
+
+    while(1){
+        char G;
+        if(kbhit()) G = getch();
+        BG_DRAW(BUFFER,x,y,Background_Sym);//draw background layer(0) on the screen
+
+        MESH_DRAW(BUFFER,x,y,mesh); ///draw the mesh we just initilized
+
+        DISPLAY(BUFFER,x,y); ////print the buffer on screen
+
+        if(G == 'A'){
+            mesh._2[0].y -= 1;
+            mesh._2[1].y -= 1;
+        }
+        else if(G == 'D'){
+            mesh._2[0].y += 1;
+            mesh._2[1].y += 1;
+        }
+    }
+
+    
+    free(BUFFER);
+    ///also free the mesh but no need since the program will only draw and quit so risk of memory leak is irrelevant
 }
-v
